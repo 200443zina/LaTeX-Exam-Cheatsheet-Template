@@ -16,7 +16,7 @@
 | --- | --- | --- |
 | [`template/Cheatsheet_Template.tex`](./template/Cheatsheet_Template.tex) | 可编辑的通用模板 | [下载 TEX](./template/Cheatsheet_Template.tex?raw=1) |
 | [`guide/README_Guide.tex`](./guide/README_Guide.tex) | 使用说明的 LaTeX 源文件 | [下载 TEX](./guide/README_Guide.tex?raw=1) |
-| [`guide/README_Template_Guide.pdf`](./guide/README_Template_Guide.pdf) | 已编译的使用说明（7 页） | [下载 PDF](./guide/README_Template_Guide.pdf?raw=1) |
+| [`guide/README_Template_Guide.pdf`](./guide/README_Template_Guide.pdf) | 使用说明（7 页）（优先看这个） | [下载 PDF](./guide/README_Template_Guide.pdf?raw=1) |
 | [`example/Example.tex`](./example/Example.tex) | 机器学习复习速查表示例源文件 | [下载 TEX](./example/Example.tex?raw=1) |
 | [`example/Example.pdf`](./example/Example.pdf) | 已编译的机器学习示例（2 页） | [下载 PDF](./example/Example.pdf?raw=1) |
 
