@@ -1,0 +1,428 @@
+% !TEX program = xelatex
+% README_Guide.tex
+% LaTeX Exam Cheatsheet Template 使用说明
+% 本说明针对 Cheatsheet_Template_Beginner.tex 当前版本编写。
+% 编译本文件时请使用 XeLaTeX。
+
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=17mm]{geometry}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\setmainfont{Noto Sans}
+\setCJKmainfont{Noto Sans CJK SC}
+\setCJKmonofont{Noto Sans Mono CJK SC}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,array}
+\usepackage{listings}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{titlesec}
+\definecolor{Navy}{HTML}{173B5E}
+\definecolor{Purple}{HTML}{654A86}
+\definecolor{Green}{HTML}{28745B}
+\definecolor{PaleBlue}{HTML}{EEF3F7}
+\definecolor{PaleGold}{HTML}{FFF7E8}
+\hypersetup{colorlinks=true,linkcolor=Navy,urlcolor=Navy}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlist{nosep,leftmargin=1.5em}
+\titleformat{\section}{\Large\bfseries\color{Navy}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries\color{Purple}}{\thesubsection}{0.6em}{}
+\lstset{
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  columns=fullflexible,
+  frame=single,
+  numbers=none,
+  showstringspaces=false
+}
+\newcommand{\key}[1]{\texttt{\textbackslash #1}}
+\newcommand{\file}[1]{\texttt{#1}}
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries\color{Navy} LaTeX Exam Cheatsheet Template}\\[3pt]
+{\large README Guide / 使用说明}\\[5pt]
+\end{center}
+
+\begin{tcolorbox}[colback=PaleBlue,colframe=PaleBlue,boxrule=0pt]
+\textbf{这份说明对应的模板：} \file{Cheatsheet\_Template.tex}
+
+模板默认采用 A4 横版、6 栏、紧凑排版，并提供模块标题、公式框、提醒框、表格和代码示例。你可以先只修改文件顶部的 \textbf{USER SETTINGS}，熟悉后再调整其他设置。
+\end{tcolorbox}
+
+\section{开始使用：打开、修改、编译}
+
+\begin{enumerate}
+\item 使用 Overleaf（在线）或本地 LaTeX 编辑器打开 \file{Cheatsheet\_Template.tex}。
+\item 在编译设置中选择 \textbf{XeLaTeX}。本模板使用 \file{fontspec} 和 \file{xeCJK}，因此不要选择 pdfLaTeX。
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.48\textwidth]{fig/1.png}%
+  \hfill
+  \includegraphics[width=0.48\textwidth]{fig/2.png}
+  \label{fig:cheatsheet}
+\end{figure}
+\item 先修改模板中的 \textbf{03. USER SETTINGS}，例如栏数、字号和页面边距。
+\item 找到 \textbf{08. DOCUMENT BODY}，将示例课程内容替换为自己的内容。
+\item 编译后打开 PDF，检查页数、文字是否溢出、字体是否正常，以及打印边缘是否被裁切。
+\end{enumerate}
+
+\textbf{Overleaf 提示：}上传 \file{.tex} 文件后，在 Menu / Settings / Compiler 中选择 XeLaTeX，再点击 Recompile。若字体不存在，按本指南第 5 节更换为可用字体。
+
+
+\section{推荐学习工作流：让 AI 帮你边学边完成 Cheatsheet}
+
+这份模板不只是用来排版。更推荐把它和课程资料、AI 对话以及 Overleaf 结合起来，形成一个\textbf{先规划、再学习、同步整理、最后检查}的流程。这样 Cheatsheet 不需要等到考试前才突击制作，而是在复习过程中逐步完成。
+
+\subsection{Step 1：整理课程资料，先让 AI 了解全貌}
+
+先把课程相关资料尽量集中起来，例如：
+\begin{itemize}
+\item 老师的 Lecture Slides / PPT，以及自己在课件上的手写注释；
+\item 课堂 Notebook、代码、练习题和 Homework；
+\item Sample Exam、历年题、考试范围和老师的考前说明；
+\item 自己已经做过的笔记、错题和不理解的知识点。
+\end{itemize}
+
+将原始模板 \file{Cheatsheet\_Template.tex} 和课程资料提供给 AI。先不要急着让 AI 直接压缩成两页，应该先要求它\textbf{阅读资料并梳理课程结构}：每个 Week / Lecture 讲什么、老师强调什么、哪些内容可能考、哪些明确不考、有哪些代码和典型题型。让 AI 区分\textbf{资料明确支持的内容}与\textbf{补充解释或推测}，避免把猜测当成老师要求。
+
+\subsection{Step 2：先生成一版考试导向的 Cheatsheet 初稿}
+
+让 AI 结合课程资料和考试要求，提出：
+\begin{enumerate}
+\item 按模块整理的知识框架和考试优先级（例如 P0 / P1 / P2）；
+\item 每个模块应该保留的定义、公式、比较、例题、代码和易错点；
+\item 两页或指定页数内的空间分配建议；
+\item 在原始 \file{.tex} 模板基础上填入课程内容的第一版 LaTeX。
+\end{enumerate}
+
+初稿的目标是建立整体框架，不要求一次就完美。检查内容是否遗漏、是否符合老师的考试范围，再和 AI 讨论调整。对于老师明确说不考的内容，应明确标注或删除；对于资料没有说明的内容，不要擅自写成确定考点。
+
+\subsection{Step 3：确定学习计划，按模块逐步学习}
+
+不要只拿着一份 AI 生成的 Cheatsheet 被动背诵。先让 AI 根据考试时间、课程范围和自己的基础制定复习计划，再从第一个模块开始逐步学习。
+
+每个模块可以采用以下节奏：
+\begin{enumerate}
+\item AI 先讲解本模块的核心概念、原理、公式和典型题型；
+\item 自己回答问题或完成小测，暴露真正不懂的地方；
+\item AI 按考试标准批改，指出遗漏、错误和需要记忆的英文表达；
+\item 确认理解后，将该模块压缩成适合考试快速查阅的内容。
+\end{enumerate}
+
+建议采用“定义（What）—机制（How）—意义/应用（Why）—题目或代码（Example）”的顺序学习。重点不是把所有课件逐字搬进 Cheatsheet，而是理解后留下考试真正用得上的信息。
+
+\subsection{Step 4：打开 Overleaf，边学边更新 LaTeX}
+
+学习时同时打开 Overleaf（或自己使用的 LaTeX 编辑器），将 AI 生成的初稿放进去。每学完一个模块，就把确认过的定义、公式、代码和易错点更新到对应位置。
+
+推荐的协作方式：
+\begin{itemize}
+\item \textbf{AI 负责：}阅读资料、解释知识点、整理英文答案、提出代码片段、修改 LaTeX 和排查报错。
+\item \textbf{你负责：}确认自己是否真正理解、判断内容是否符合老师要求、决定哪些内容值得放进有限页面。
+\item \textbf{Overleaf 负责：}实时编译，观察修改后的 PDF 效果，及时发现溢出、断栏、字体或公式问题。
+\end{itemize}
+
+每次只更新一个模块或一组相关内容，编译后检查效果。不要等所有章节学完才第一次编译。若版面超出页数，先和 AI 一起删除重复内容、压缩低优先级知识和优化代码，再考虑调整字号。
+
+\subsection{Step 5：随时把最新 TEX 和问题交给 AI 修改}
+
+在学习过程中，可以随时把\textbf{当前最新版} \file{.tex}、对应课件或 Notebook，以及具体修改要求发给 AI。例如：
+\begin{itemize}
+\item “这是我目前的最新版 TEX。请只把 W6 加进去，之前已经确认的内容不要改。”
+\item “请根据这份课堂 Notebook 补充关键代码，并把英文解释写在对应代码行后面。”
+\item “请检查这一模块有没有遗漏老师明确强调的考点，并区分课件内容与补充内容。”
+\item “PDF 超出两页了。请优先去重和压缩低优先级内容，不要直接把字体缩得很小。”
+\item “这段 LaTeX 编译报错，请解释原因并给我可以直接替换的完整代码。”
+\end{itemize}
+
+每次交给 AI 时，尽量说明：\textbf{这是最新版本、要修改哪个模块、哪些内容不能动、目标页数和排版要求}。重要修改完成后，保存一个新版本，避免覆盖唯一的原稿。
+
+\subsection{Step 6：学完一轮后，统一去重、校对和打印检查}
+
+全部模块学习完成后，再做一次整体整理：
+\begin{enumerate}
+\item 核对课程范围、老师强调内容、作业和样题，检查是否遗漏重点；
+\item 合并重复定义和通用代码，避免同一知识点在多个模块反复解释；
+\item 检查公式、代码语法、参数解释、英文定义和例题结论；
+\item 按考试重要程度分配空间，确保重点内容比低频内容更完整；
+\item 在 Overleaf 编译最终 PDF，检查页数、栏宽、字体、公式、表格和代码是否溢出；
+\item 实际打印测试，确认边距和字号清楚可读。
+\end{enumerate}
+
+\begin{tcolorbox}[colback=PaleGold,colframe=PaleGold,boxrule=0pt]
+\textbf{核心思路：}不要把 AI 当成“一次性生成 Cheatsheet 的工具”。更有效的方式是：先把课程资料交给 AI 建立全局框架，再制定学习计划；之后一边和 AI 逐模块学习，一边在 Overleaf 中更新 LaTeX。学完一个模块，Cheatsheet 就同步完善一个模块。最终复习完成时，自己的 Cheatsheet 也基本完成了。
+\end{tcolorbox}
+
+\subsection{可直接复制给 AI 的起始指令}
+
+\begin{tcolorbox}[colback=PaleBlue,colframe=PaleBlue,boxrule=0pt]
+我会提供课程 PPT、课堂注释、Notebook、Homework、Sample Exam、老师的考试说明，以及一份 LaTeX Cheatsheet 模板。
+
+请先完整梳理课程资料和考试要求，不要马上盲目压缩。先给我课程模块结构、考试优先级、明确会考/不考的内容、关键代码与题型，并指出资料中无法确认的地方。然后结合考试页数限制，提出 Cheatsheet 内容分配方案，并在我提供的最新版 TEX 模板上生成初稿。
+
+接下来请带我按模块学习。每学完一个模块，帮我检查理解、整理可直接用于英文考试的定义和答案，并把确认过的内容增量加入最新版 TEX。除非我明确要求，不要擅自修改已经确认的旧模块。请始终以老师提供的资料和考试要求为依据；代码、公式和 LaTeX 必须检查正确，最后编译并检查 PDF 页数和排版。
+\end{tcolorbox}
+
+
+\section{模板结构：每一部分负责什么？}
+
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.30\textwidth}X}
+\toprule
+代码区块 & 作用与是否常改 \\
+\midrule
+01. DOCUMENT CLASS & 设置文档类型、纸张方向和基础字号。横版/竖版切换时需要修改。\\
+02. PACKAGES & 加载功能宏包。通常不需要改；只有新增功能时才增加宏包。\\
+03. USER SETTINGS & 集中设置栏数、正文/代码字号和页面边距。最常修改。\\
+04. SPACING & 设置栏间距、段落间距、列表和整体紧凑程度。\\
+05. COLORS & 定义主题颜色。可修改 HEX 色值。\\
+06. CUSTOM COMMANDS & 定义可重复使用的模块标题、公式框、提醒框和紧凑表格命令。\\
+07. CODE STYLE & 设置代码字体、换行、边框、颜色和行号。\\
+08. DOCUMENT BODY & 正文内容区。主要在这里替换示例、添加模块。\\
+\bottomrule
+\end{tabularx}
+
+\section{最常修改的设置}
+
+\subsection{纸张方向：横版或竖版}
+
+模板当前在文档类和 geometry 中都设置为横版。若要改为竖版，需要\textbf{两处同步修改}：
+
+\begin{lstlisting}
+% 文档类：landscape 改成 portrait
+\documentclass[8pt,a4paper,portrait]{extarticle}
+
+% geometry：同样改成 portrait
+\geometry{a4paper,portrait,
+  left=2mm,right=2mm,top=2mm,bottom=2mm}
+\end{lstlisting}
+
+不要只改其中一处，否则页面方向设置可能不一致。
+
+\subsection{栏数：3、4、5 或 6 栏}
+
+在 USER SETTINGS 中修改：
+
+\begin{lstlisting}
+\newcommand{\ColumnCount}{6} % 改成 3、4、5 或 6
+\end{lstlisting}
+
+正文区域的栏数使用同一个命令：
+
+\begin{lstlisting}
+\begin{multicols*}{\ColumnCount}
+  % 在这里放入各个模块
+\end{multicols*}
+\end{lstlisting}
+
+这样修改栏数时，只需调整上方的 \file{ColumnCount}。栏数越多，每栏越窄；代码和表格可能更容易换行。
+
+\subsection{字号与行距}
+
+\begin{lstlisting}
+\newcommand{\BodyFontSize}{7} % 正文字号，单位 pt
+\newcommand{\BodyLineSize}{7.6} % 正文基线间距，单位 pt
+\newcommand{\CodeFontSize}{6} % 代码字号
+\newcommand{\CodeLineSize}{6.6} % 代码行距
+\end{lstlisting}
+
+模板通过 \key{fontsize\{字号\}\{行距\}\selectfont} 应用字体设置。第二个数值是基线间距，不是段落间距。字号越小，单位面积能放入更多内容，但打印可读性会下降。建议先尝试 7--8pt 正文，再按实际打印效果调整。
+
+\subsection{页边距与栏间距}
+
+\begin{lstlisting}
+\geometry{a4paper,landscape,
+  left=2mm,right=2mm,top=2mm,bottom=2mm}
+\setlength{\columnsep}{2mm} % 栏与栏之间的距离
+\setlength{\columnseprule}{0.15pt} % 栏分隔线粗细
+\end{lstlisting}
+
+长度单位可使用 \file{mm}、\file{cm}、\file{pt} 或 \file{in}。页边距越小，可用空间越大，但部分打印机无法打印到纸张最边缘。请先打印一张测试页。将 \file{columnseprule} 改为 \file{0pt} 可隐藏栏分隔线。
+
+\section{颜色、字体和间距}
+
+\subsection{修改主题颜色}
+
+模板用 \key{definecolor} 定义颜色，HTML 色值写六位十六进制代码，不写 \file{\#}：
+
+\begin{lstlisting}
+\definecolor{Navy}{HTML}{173B5E}
+\definecolor{Purple}{HTML}{654A86}
+\definecolor{Green}{HTML}{28745B}
+\end{lstlisting}
+
+例如把 \file{173B5E} 换成其他 HEX 色值，就能改变深蓝标题颜色。模块标题命令中使用颜色名称，例如 \file{\textbackslash modhead\{Navy\}\{01 · MODULE\}}。
+
+\subsection{更换字体}
+
+模板当前设置为：
+
+\begin{lstlisting}
+\setmainfont{Noto Sans}
+\setCJKmainfont{Noto Sans CJK SC}
+\setCJKmonofont{Noto Sans Mono CJK SC}
+\end{lstlisting}
+
+如果编译提示找不到字体，请换成电脑或 Overleaf 环境中可用的字体。第一行控制英文字体，第二行控制中文正文，第三行控制中文等宽字体（例如代码中的中文注释）。更换字体后重新编译检查中文、英文和代码是否正常显示。
+
+\subsection{压缩或放松版面}
+
+\begin{lstlisting}
+\setlength{\parindent}{0pt} % 段落首行缩进
+\setlength{\parskip}{1pt} % 段落之间距离
+\setlength{\multicolsep}{0pt} % 多栏环境上下留白
+\setlength{\fboxsep}{1.5pt} % 颜色框内边距
+\setlist{nosep,leftmargin=*} % 列表项目间距
+\end{lstlisting}
+
+数值调小通常会让版面更紧凑；但过度压缩会影响阅读。模板中的 \key{raggedright} 让窄栏文字左对齐，避免两端对齐造成不自然的大空格；\key{raggedcolumns} 不强制每栏底部对齐。
+
+\section{正文怎么写：标题、公式、提醒框}
+
+\subsection{模块标题与小标题}
+
+\begin{lstlisting}
+\modhead{Navy}{01 · MODULE TITLE}
+\subhead{Key Concepts}
+\end{lstlisting}
+
+\key{modhead} 有两个参数：第一个是已定义的颜色名称，第二个是标题文字。可使用 \file{Navy}、\file{Purple}、\file{Green}。同一模块跨栏时建议只写一次主标题，不必每栏重复。
+
+\subsection{公式框与提醒框}
+
+\begin{lstlisting}
+\formula{RMSE=\sqrt{\frac{1}{n}
+  \sum_{i=1}^{n}(y_i-\hat y_i)^2}}
+
+\warn{Do not fit the scaler on the test set.}
+\end{lstlisting}
+
+\key{formula} 的参数是数学内容，模板会自动放入数学模式，因此不要再在参数内部额外添加 \file{\$...\$}。复杂公式可以在正文使用 \file{\textbackslash[...\textbackslash]} 独立显示，或使用 \file{\textbackslash(...\textbackslash)} 行内显示。
+
+\subsection{常用文字语法}
+
+\begin{tabularx}{\textwidth}{>{\ttfamily}p{0.35\textwidth}X}
+\toprule
+写法 & 效果 / 用途\\
+\midrule
+\textbackslash textbf\{text\} & \textbf{加粗}\\
+\textbackslash textit\{text\} & \textit{斜体}\\
+\textbackslash texttt\{code\} & \texttt{等宽字体}，适合函数名\\
+\textbackslash underline\{text\} & \underline{下划线}\\
+\textbackslash \% & 在正文中输出百分号 \%\\
+\textbackslash \_ & 在正文中输出下划线 \_\\
+\textbackslash \& & 在正文中输出符号 \&\\
+\bottomrule
+\end{tabularx}
+
+\section{代码、表格和列表}
+
+\subsection{代码块}
+
+模板使用 \file{listings} 宏包：
+
+\begin{lstlisting}[language=Python]
+x = 10                 # Python example
+print(x)
+\end{lstlisting}
+
+代码语言可在环境选项中设置为 \file{Python}、\file{SQL}、\file{Java} 等。全局默认语言在 \key{lstset} 中设置。常用选项：
+
+\begin{itemize}
+\item \file{breaklines=true}：长代码行自动换行。
+\item \file{frame=single}：显示边框；改为 \file{frame=none} 可取消。
+\item \file{numbers=none}：不显示行号；改为 \file{numbers=left} 可在左侧显示。
+\item \file{basicstyle}：控制代码字体和字号。
+\item \file{commentstyle}、\file{keywordstyle}：分别控制注释和关键字颜色。
+\end{itemize}
+
+代码中的 \file{\#}、\file{\_}、\file{\%} 等字符在 \file{lstlisting} 环境中通常按原样显示，不需要像普通正文那样转义。若代码包含中文注释，确认所用等宽字体支持中文。
+
+\subsection{表格}
+
+模板加载了 \file{booktabs}、\file{tabularx} 和 \file{array}：
+
+\begin{lstlisting}
+\tighttable
+\begin{tabularx}{\columnwidth}{lX}
+  \toprule
+  Term & Meaning \\
+  \midrule
+  MAE & Mean absolute error \\
+  RMSE & Root mean squared error \\
+  \bottomrule
+\end{tabularx}
+\end{lstlisting}
+
+\file{tabularx} 的第一个参数是表格宽度；在多栏中通常使用 \file{\textbackslash columnwidth}。列格式中 \file{l} 左对齐、\file{c} 居中、\file{r} 右对齐、\file{X} 自动分配剩余宽度。每行用 \file{\textbackslash\textbackslash} 结束，列之间用 \file{\&} 分隔。表格中需要显示普通的 \& 符号时也必须写成 \file{\textbackslash\&}。
+
+\key{tighttable} 会调整表格行高和单元格左右间距。它会改变后续表格参数；若不同表格需要不同设置，可在表格前重新调用或自行恢复参数。
+
+\subsection{列表}
+
+\begin{lstlisting}
+\begin{itemize}
+  \item First key point.
+  \item Second key point.
+\end{itemize}
+\end{lstlisting}
+
+无序列表使用 \file{itemize}；编号列表使用 \file{enumerate}。模板已通过 \file{enumitem} 将列表间距压缩。
+
+\section{多栏内容与分页}
+
+模板正文使用：
+
+\begin{lstlisting}
+\begin{multicols*}{\ColumnCount}
+  % Content goes here
+\end{multicols*}
+\end{lstlisting}
+
+\file{multicols*} 按内容顺序填充各栏，不强制最后一栏与其他栏等高；改成 \file{multicols}，LaTeX 会尝试平衡栏高。栏数由 \file{ColumnCount} 控制。若内容太多，LaTeX 会自动增加页面；页数并不是固定的。
+
+避免频繁使用 \key{columnbreak}，因为强制换栏可能造成大块空白。若需要手动换栏，可在确有必要的位置使用，并在编译后检查版面。
+
+\section{常见错误排查}
+
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.30\textwidth}X}
+\toprule
+现象 / 错误 & 可能原因与处理方法\\
+\midrule
+中文乱码或字体报错 & 确认使用 XeLaTeX；检查 \file{Noto Sans CJK SC} 等字体名称是否可用。\\
+Undefined control sequence & 命令拼写错误，或缺少对应宏包；检查命令及导言区。\\
+Missing \$ inserted & 数学符号放在普通文本模式；检查是否使用 \file{\$...\$}、\file{\textbackslash(...\textbackslash)} 或 \file{\textbackslash[...\textbackslash]}。\\
+Overfull \textbackslash hbox & 一行内容超出栏宽；缩短文字、拆分公式、缩小局部字号或允许代码换行。\\
+表格超出栏宽 & 检查列宽；多栏表格优先使用 \file{\textbackslash columnwidth}，并减少列数或文字。\\
+页数超过预期 & 检查内容量、字号、行距、边距、栏数和代码换行；不要只靠极端缩小字体解决。\\
+打印边缘被裁切 & 页边距可能小于打印机可打印范围；适当增加边距并先打印测试页。\\
+\bottomrule
+\end{tabularx}
+
+\section{模板末尾的 QUICK REFERENCE 注释}
+模板原文件在 \file{\textbackslash end\{document\}} 后面还保留了一段以 \file{\%} 开头的 QUICK REFERENCE 速查注释。这部分只是给使用者看的语法备忘，不会出现在编译后的 PDF 中。若要新增实际内容，必须放在 \file{\textbackslash begin\{document\}} 与 \file{\textbackslash end\{document\}} 之间；不要把正文写在 \file{\textbackslash end\{document\}} 之后。
+
+\section{打印前检查清单}
+
+\begin{itemize}
+\item 编译器为 XeLaTeX，PDF 能正常生成。
+\item 页面方向、纸张尺寸、栏数符合自己的需求。
+\item 中文字体、英文字符、数学符号和代码均正常显示。
+\item 检查所有栏是否有文字、公式、表格或代码溢出。
+\item 页边距适合实际打印机；先打印一张测试页。
+\item 字号在屏幕上看起来清楚，也要以实际打印效果为准。
+\item 保留原始 \file{.tex} 文件，方便以后继续修改。
+\end{itemize}
+
+\begin{tcolorbox}[colback=PaleGold,colframe=PaleGold,boxrule=0pt]
+\textbf{最后的建议：}第一次使用时，只修改 USER SETTINGS 和 DOCUMENT BODY。等熟悉模板后，再尝试更换字体、颜色、宏命令和代码样式。每次只修改少量设置并重新编译，比较容易定位问题。
+\end{tcolorbox}
+
+\vfill
+\begin{center}
+\small\color{gray}LaTeX Exam Cheatsheet Template \quad | \quad README Guide
+\end{center}
+\end{document}

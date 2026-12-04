@@ -1,0 +1,678 @@
+\documentclass[8pt,a4paper,landscape]{extarticle}
+\usepackage[a4paper,landscape,left=0.5mm,right=0.5mm,top=0.5mm,bottom=0.5mm]{geometry}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+% !TEX program = xelatex
+\usepackage{xcolor}
+\setmainfont{Noto Sans}
+\setCJKmainfont{Noto Sans CJK SC}
+\usepackage{amsmath,amssymb}
+\usepackage[table]{xcolor}
+\usepackage{multicol}
+\usepackage{booktabs,tabularx,array}
+\usepackage{listings}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage{microtype}
+\pagestyle{empty}
+\setlength{\multicolsep}{0pt}
+\setlength{\topskip}{0pt}
+\raggedcolumns
+\raggedright
+\setlength{\fboxsep}{1pt}
+\setlength{\columnsep}{1.5mm}
+\setlength{\columnseprule}{0.15pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.45pt}
+\setlist{nosep,leftmargin=*,topsep=1pt}
+\definecolor{Navy}{HTML}{173B5E}
+\definecolor{Purple}{HTML}{654A86}
+\definecolor{Green}{HTML}{28745B}
+\definecolor{PaleBlue}{HTML}{EEF3F7}
+\definecolor{PaleGold}{HTML}{FFF7E8}
+\definecolor{Ink}{HTML}{202A35}
+\color{Ink}
+\AtBeginDocument{\fontsize{6.5}{7.15}\selectfont}
+\newcommand{\modhead}[2]{\vspace{0pt}\colorbox{#1}{\parbox{\dimexpr\columnwidth-2\fboxsep\relax}{\color{white}\bfseries\fontsize{6.9}{7.4}\selectfont #2}}\vspace{1pt}\par\nobreak}
+\newcommand{\subhead}[1]{\par\vspace{1pt}{\color{Navy}\bfseries\fontsize{6.35}{6.9}\selectfont #1}\par\nobreak\vspace{0pt}}
+\newcommand{\formula}[1]{\begin{tcolorbox}[colback=PaleBlue,colframe=PaleBlue,boxrule=0pt,arc=0.4pt,left=1pt,right=1pt,top=.5pt,bottom=.5pt,boxsep=0pt,before skip=1pt,after skip=1pt]\centering $#1$\end{tcolorbox}}
+\newcommand{\warn}[1]{\begin{tcolorbox}[colback=PaleGold,colframe=PaleGold,boxrule=0pt,arc=0.4pt,left=1pt,right=1pt,top=.5pt,bottom=.5pt,boxsep=0pt,before skip=1pt,after skip=1pt]\textbf{易错：}#1\end{tcolorbox}}
+\newcommand{\tighttable}{\renewcommand{\arraystretch}{1.0}\setlength{\tabcolsep}{1.3pt}}
+\lstset{basicstyle=\ttfamily\fontsize{5.8}{6.3}\selectfont,breaklines=true,columns=fullflexible,showstringspaces=false,aboveskip=.3pt,belowskip=.3pt,frame=single,rulecolor=\color{gray!35},xleftmargin=1pt,xrightmargin=1pt,framesep=1pt,language=Python,commentstyle=\color{Green},escapeinside={(*@}{@*)}}
+\begin{document}
+
+% ==================== PAGE 1 ====================
+\begin{multicols*}{6}
+\modhead{Navy}{01\_Python / Pandas / Visualization}
+\subhead{Python core (unique syntax)}
+\begin{lstlisting}
+type(3) # int; int('3.5') fails
+s='DOTE6756'; s[:4] # first 4 chars
+s.lower(); s.replace('6','9') # new strings
+f'{s}: {len(s)}' # insert expression
+L=[1,2]; L.append(3) # mutable list
+T=(1,2) # immutable tuple
+D={'a':1}; D['a']=2 # update dict
+# Slice [start:stop] excludes stop.
+def add(a,b): return a+b # return value
+f=lambda x:x*2 # anonymous function
+\end{lstlisting}
+\subhead{Read / inspect / select}
+\begin{lstlisting}
+import pandas as pd
+import numpy as np
+import seaborn as sns
+df=pd.read_csv('tips.csv') # load table
+df.head(); df.tail() # first/last 5 rows
+df.shape; df.columns # size; column names
+df.index; df.dtypes # labels; data types
+df.info() # types and non-null counts
+df.describe() # summary statistics
+df['tip'] # Series (one column)
+df[['tip','day']] # DataFrame
+# loc: labels, inclusive end; iloc: positions
+df.loc[0:3,['tip']] # includes label 3
+df.iloc[0:3,0:2] # excludes end positions
+df[(df.day=='Sun') & (df.tip>3)] # AND
+df2=df.copy() # copy table
+df2=df2.drop(columns=['tip']) # drop column
+df=df.set_index('bill_id') # set row labels
+df=df.reset_index() # restore index column
+df.sort_values('total_bill',ascending=False) # descending
+\end{lstlisting}
+\subhead{Clean / aggregate / join}
+\begin{lstlisting}
+df.isna().sum() # missing count by column
+df.dropna() # remove rows with missing values
+df.dropna(axis=1) # remove affected columns
+df['tip'].fillna(df.tip.median()) # impute (*@填补@*)
+df.rename(columns={'old':'new'}) # rename
+df.day.unique() # distinct values
+df.day.nunique() # number of distinct values
+df.day.value_counts() # count by category
+df['tip_pct']=df.tip/df.total_bill*100 # derive feature
+df.total_bill.apply(lambda x: 'High' if x>=30 else 'Low') # map each value
+df.groupby('day').tip.mean() # mean per group
+df.groupby('day').tip.agg(['mean','sum','max']) # multiple summaries
+pd.concat([df1,df2],ignore_index=True) # stack rows, reset index
+pd.concat([df1,df2],axis=1) # align by index
+pd.merge(df1,df2,on='day',how='left') # retain all left rows
+pd.merge(df1,df2,on=['day','time'],indicator=True) # multi-key join; show match status
+df['flag']=(df.total_bill<30).astype(int) # True=1, False=0
+df.flag.sum() # count flagged rows
+df.to_csv('out.csv',index=False) # omit index
+\end{lstlisting}
+count excludes NA; size counts rows. inner=matched only; outer=all keys. 属性无括号，方法有括号。\texttt{apply} takes a function, not its result.
+\subhead{Visualization}
+\begin{lstlisting}
+import matplotlib.pyplot as plt
+fig,ax=plt.subplots(figsize=(6,4)) # canvas
+sns.scatterplot(data=df,x='x',y='y') # relation
+sns.histplot(data=df,x='tip',bins=20) # distribution
+sns.barplot(data=df,x='day',y='tip') # group mean
+sns.boxplot(data=df,x='day',y='tip') # spread/outliers
+sns.lineplot(data=df,x='time',y='tip') # trend
+sns.heatmap(pivot,annot=True) # matrix values
+\end{lstlisting}
+
+\modhead{Purple}{W4\_MachineLearning Fundamentals}
+\subhead{Task / Terminology}
+\tighttable
+\begin{tabularx}{\columnwidth}{>{\bfseries}p{19mm}X}
+\toprule Task & Target / 识别\\\midrule
+Supervised & 有标签 X+Y；Regression / Classification\\
+Regression & 连续数值\\
+Classification & 类别标签\\
+Unsupervised & 无标签 X；Clustering\\
+Clustering & 按相似性分群\\
+\bottomrule
+\end{tabularx}
+X=Features/Predictors；Y=Target/Label；Observation=一条记录。
+
+\subhead{ML Workflow}
+Business purpose $\to$ Obtain data $\to$ Explore/clean $\to$ Define task $\to$ Choose method $\to$ Train/evaluate $\to$ Deploy.
+
+\subhead{Data Preparation}
+\textbf{Missing Data}: MCAR=完全随机(系统随机丢失5\%的数据)；MAR=与已观察变量有关；MNAR=与缺失值本身/未观察因素有关
+
+如何处理？1.可加 missing indicator 2. Numerical:Mean/Median,KNN、Regression 3. Categorical:Mode，KNN、Classification——>在包含截距项的回归模型中，k 个类别通常使用 k-1 个 Dummy Variables
+
+\textbf{Outlier}
+1. 先调查，不一律删 2. IQR=Q3-Q1 3. 常见界限 Q1-1.5IQR / Q3+1.5IQR
+
+\textbf{Categorical Variables（类别变量）}
+1. Categorical：Nominal 无序 2. Ordinal 有序：按顺序编码；Nominal 可用 One-hot/Dummy
+Nominal-Categorical:k 类别且含 intercept 时通常用 k-1 dummy；省略类为 reference
+
+\textbf{Feature Scaling（特征缩放）}
+1. Min-Max Normalization
+2. Z-score Standardization
+\formula{z=(x-\mu)/\sigma}
+Z-score：均值约 0、标准差约 1；Min-Max 映射到 [0,1]
+
+\warn{Imputation / Scaling / Encoding 只在 Train fit，再 transform Valid/Test。}
+
+\subhead{Class Imbalance} See W8 for sampling, weights and threshold.
+
+\subhead{Train / Validation / Test}
+Train：拟合模型、学习参数；Validation：比较模型、调参、选阈值；Test：定稿后最终评价泛化。Test 不反复调参
+
+\subhead{Underfit vs. Overfit}
+\tighttable
+\begin{tabularx}{\columnwidth}{p{11mm}XX}
+\toprule & Underfit & Overfit\\\midrule
+Model & 过简单 & 过复杂/学噪声\\
+Train error & 高 & 低\\
+Valid error & 高 & 高且与 Train 差距大\\
+Fix & 提高表达能力 & 简化/正则化/更多数据/剪枝\\
+\bottomrule
+\end{tabularx}
+High Bias $\to$ Underfit；High Variance $\to$ Overfit。Generalization=未见新数据上的表现
+
+\subhead{Parameters / Hyperparameters}
+Parameters：训练学得，如 $\beta$
+
+Hyperparameters：训练前设定/调优，如 \texttt{max\_depth,n\_neighbors,alpha}
+
+\subhead{Shared code: split / preprocess / CV / evaluation}
+\begin{lstlisting}
+from sklearn.model_selection import train_test_split, GridSearchCV, StratifiedKFold
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.impute import SimpleImputer
+from sklearn import metrics
+X=df.drop(columns=['target']) # features
+y=df['target'] # true labels
+X_tr,X_te,y_tr,y_te=train_test_split(X,y,test_size=.2,stratify=y,random_state=42) # reserve 20%; preserve class mix
+# For regression omit stratify=y.
+X_tr,X_va,y_tr,y_va=train_test_split(X_tr,y_tr,test_size=.25,stratify=y_tr,random_state=42) # 60/20/20
+scaler=StandardScaler() # create transformer
+Xt=scaler.fit_transform(X_tr) # learn train mean/SD and scale
+Xv=scaler.transform(X_va) # reuse train rules
+# Never fit on validation/test.
+pipe=Pipeline([('fill',SimpleImputer(strategy='median')), # impute missing values
+ ('scale',StandardScaler()), # scale inputs
+ ('model',model)]) # chain preprocessing + estimator
+cv=StratifiedKFold(n_splits=5,shuffle=True,random_state=42) # keep class ratios per fold
+# model and param_grid vary by task; see W5-W8.
+grid=GridSearchCV(pipe,param_grid,cv=cv,scoring='f1') # compare settings by mean CV F1
+grid.fit(X_tr,y_tr) # fit only training folds
+grid.best_params_ # winning settings
+grid.best_score_ # best mean CV, NOT test
+grid.cv_results_['mean_test_score'] # CV scores
+best=grid.best_estimator_ # refitted best model
+pred=best.predict(X_va) # class labels
+p=best.predict_proba(X_va)[:,1] # P(class 1), classes_=[0,1]
+metrics.confusion_matrix(y_va,pred) # [[TN,FP],[FN,TP]]
+metrics.precision_score(y_va,pred) # TP/(TP+FP)
+metrics.recall_score(y_va,pred) # TP/(TP+FN)
+metrics.f1_score(y_va,pred) # harmonic mean (*@调和均值@*)
+metrics.accuracy_score(y_va,pred) # fraction correct
+metrics.roc_auc_score(y_va,p) # ranking ability
+# After model selection/refit, final test:
+metrics.f1_score(y_te,best.predict(X_te)) # final held-out score
+\end{lstlisting}
+K-fold: each row validates once; average scores reduce split dependence. Pipeline fits preparation inside each training fold. Data leakage: future inputs, full-data scaling/resampling, test tuning. Fix model/settings/threshold before final test. For Pipeline grids use \texttt{model\_\_parameter}.
+
+{\color{Purple}\bfseries\fontsize{6.35}{6.9}\selectfont Classification metrics}\par
+
+\subhead{Confusion Matrix}
+\tighttable
+\begin{tabularx}{\columnwidth}{p{13mm}XX}
+\toprule & Pred + & Pred -\\\midrule
+Actual + & TP & FN\\
+Actual - & FP & TN\\
+\bottomrule
+\end{tabularx}
+FP=实际负预测正（Type I）；FN=实际正预测负（Type II）
+
+\subhead{Metrics}
+Accuracy(准确率)=$\frac{TP+TN}{TP+TN+FP+FN}$ \#Accuracy 表示所有预测中，有多少比例预测正确；在类别不平衡（Class Imbalance）时，Accuracy 可能具有误导性
+
+Precision(精确率)=$TP/(TP+FP)$\#在所有被模型预测为 Positive 的样本中，有多少真的为 Positive？关注 FP
+
+Recall/Sensitivity=$TP/(TP+FN)$ \#在所有实际为 Positive 的样本中，有多少被模型成功识别？;实际正中识别出，关注 FN
+
+Specificity=$TN/(TN+FP)$ \#在所有实际为 Negative 的样本中，有多少被正确预测为 Negative？
+
+FPR=$FP/(FP+TN)=1-Specificity$
+
+\formula{F1=2\times\frac{Precision\times Recall}{Precision+Recall}}
+FP 代价高 $\to$ 重 Precision；FN 代价高 $\to$ 重 Recall
+
+ROC：TPR(Recall) vs FPR；AUC 越接近 1 通常区分力越好，0.5 约随机；PR curve 关注 P/R
+
+\subhead{Threshold}
+$\downarrow$：通常预测更多 Positive，Recall$\uparrow$、Precision 可能 $\downarrow$；Threshold$\uparrow$ 相反
+\warn{不平衡分类结合 Precision/Recall/F1、ROC/PR 与业务错误成本}
+
+%%%%% W5 %%%%%
+\modhead{Green}{W5 · Linear Regression}
+\subhead{Simple / Multiple Regression}
+\formula{y_i=\beta_0+\beta_1x_i+\epsilon_i}
+\formula{y_i=\beta_0+\sum_j\beta_jx_{ij}+\epsilon_i}
+Y=Dependent/Response；X=Independent/Predictor
+
+$\beta_0$=Intercept（X=0 时预测 Y）；$\beta_j$=Coefficient；$\epsilon$=Error
+
+$\beta_j$：其他变量保持不变（holding other variables constant），$X_j$ 增加 1 单位，预测 Y 平均改变 $\beta_j$ 单位
+\formula{\hat y_i=\hat\beta_0+\sum_j\hat\beta_jx_{ij}}
+Residual $e_i=y_i-\hat y_i$
+
+\subhead{Least Squares}
+\formula{SSE=\sum_i(y_i-\hat y_i)^2\quad\to\min}
+
+\subhead{Regression Performance Metrics}
+
+\formula{MAE=\frac{\sum|y-\hat y|}{n}\quad MSE=\frac{\sum(y-\hat y)^2}{n}}
+\formula{RMSE=\sqrt{MSE}}
+MAE：所有预测误差绝对值的平均数 
+
+MSE：所有预测误差平方的平均数，对较大的预测错误惩罚更重；单位是Y的平方；容易受到极端预测误差影响
+
+RMSE：与 Y 同单位；对较大预测错误更加敏感；数值越小，预测误差通常越小
+
+RMSE 用于比较模型，MAE 和 R² 可以作为辅助指标
+
+选择系数使残差平方和最小；平方避免正负抵消并加重惩罚大误差。
+
+\subhead{R² — Coefficient of Determination}
+\formula{R^2=1-\frac{SSE}{SST}\quad SST=\sum_i(y_i-\bar y)^2}
+$R^2$：相对均值 Baseline 的平方误差改善；1=完美；0=与均值预测一样；负值=比均值 Baseline 更差；无单位
+\warn{高 Training $R^2$ 不保证 Test 好，可能 Overfit。}
+
+\subhead{Multiple Linear Regression}
+\formula{Y=\beta_0+\beta_1X_1+\beta_2X_2+\beta_3X_1X_2+\epsilon}
+Holding other variables constant, a one-unit increase in Area is associated with a 5-unit increase in predicted Price.
+
+\textbf{是不是变量越多，模型就越好？}：不是. 1. 增加变量可能提高模型对训练数据的拟合能力
+2. 但增加不相关变量可能增加模型复杂度 3. 变量过多可能导致 Overfitting 4. Training R² 高不代表 Test Performance 好。所以，应该在 Validation Set 上比较不同模型的表现
+
+\subhead{Extensions of Linear Regression}
+\textbf{Interaction Term（交互项）}：$X_1$ 对 Y 的影响取决于 $X_2$；边际影响 $=\beta_1+\beta_3X_2$
+\[Y=\beta_0+(\beta_1+\beta_3X_2)X_1+\beta_2X_2+\varepsilon\]
+\[\frac{\partial Y}{\partial X_1}=\beta_1+\beta_3X_2\]
+
+Without interaction：X1 对 Y 的影响不随 X2 改变
+
+With interaction：X1 对 Y 的影响取决于 X2 的取值
+
+\textbf{Polynomial Regression（多项式回归）}
+\formula{Y=\beta_0+\beta_1X_1+\beta_2X^2+\beta_3X^3+\epsilon}
+Polynomial Regression is nonlinear in the predictor, but linear in the coefficients. 捕捉曲线关系；对 X 可非线性，但对系数仍线性
+
+{\color{Green}\bfseries\fontsize{6.35}{6.9}\selectfont Features / Selection}\par
+\subhead{A. Best Subset Selection}
+1. Best Subset：尝试全部组合，共 $2^p$；p 大时计算昂贵
+
+2. Forward Stepwise Selection（前向逐步选择）：空模型开始逐步添加；可能错过变量组合效应
+
+3. Backward Stepwise Selection（后向逐步选择）：全变量开始逐步删除；初始模型需可拟合
+
+\textbf{如何选择最终特征组合？}
+Train candidate subsets; compare RMSE on same validation set; select lowest RMSE; evaluate once on untouched test.
+
+
+
+\subhead{Feature Engineering}
+1. Log transform 调整偏态/变量关系 2. 平方项捕捉曲线 3. Interaction 捕捉交互
+4. 保留与否看 Validation performance
+
+{\color{Green}\bfseries\fontsize{6.35}{6.9}\selectfont Regularization / Code}\par
+\subhead{Regularization}
+在拟合误差上加 Penalty，限制系数；降低 Variance/Overfitting，可能增加 Bias，以改善泛化。
+\formula{Ridge:\ SSE+\alpha\sum_j\beta_j^2}
+\formula{Lasso:\ SSE+\alpha\sum_j|\beta_j|}
+Ridge：系数向 0 收缩，通常不精确为 0；适合多数特征有用
+
+Lasso：可将部分系数压为 0；适合无关/冗余特征较多
+
+$\alpha=0\to$ OLS；$\alpha$ 增大 $\to$ penalty 增强、系数更强收缩。Ridge/Lasso 前通常 Standardize X
+
+\subhead{Notebook: housing regression}
+\begin{lstlisting}
+from sklearn.linear_model import LinearRegression,Ridge,Lasso
+lm=LinearRegression().fit(Xt,y_tr) # estimate OLS coefficients
+lm.coef_; lm.intercept_ # slopes per scaled unit; intercept
+pred=lm.predict(Xv) # numeric predictions
+cv_inputs['LogAveOccup']=np.log(cv_inputs.AveOccup) # log feature (positive values)
+np.sqrt(metrics.mean_squared_error(y_va,pred)) # RMSE, lower better
+metrics.mean_absolute_error(y_va,pred) # MAE
+metrics.r2_score(y_va,pred) # R2 vs mean baseline
+ridge=Ridge(alpha=1).fit(Xt,y_tr) # L2 shrinkage (*@收缩@*)
+lasso=Lasso(alpha=.01).fit(Xt,y_tr) # L1; some slopes zero
+pipe=Pipeline([('fill',SimpleImputer(strategy='median')),('scale',StandardScaler()),('model',Ridge())]) # fit prep per fold
+search=GridSearchCV(pipe,{'model__alpha':[.01,.1,1,10,100,1000]},cv=5,scoring='neg_root_mean_squared_error') # choose lowest RMSE
+search.fit(X_tr,y_tr) # train and tune
+-search.best_score_ # positive CV RMSE
+\end{lstlisting}
+Housing target: \$100,000 units; multiply RMSE/MAE by 100,000. Lasso: same CV workflow.
+
+\modhead{Purple}{W6\_Nearest Neighbors (KNN)}
+\subhead{Core Idea / Lazy Learner}
+Non-parametric: no fixed functional form. Lazy learner: stores training data, defers distance computation to prediction. Choose K $\to$ calculate distances $\to$ select K nearest $\to$ majority/weighted vote $\to$ evaluate on validation.
+
+\subhead{Distance: Euclidean}
+\formula{d(x,z)=\sqrt{\sum_{j=1}^{p}(x_j-z_j)^2}}
+$p$=特征数；距离越小越相似
+
+二维：$d=\sqrt{(x_1-z_1)^2+(x_2-z_2)^2}$。sklearn 参数 p=2: Euclidean; p=1: Manhattan distance（绝对差之和），此 p 与特征数不同。
+
+\subhead{Why Standardize?}
+KNN 依赖距离；数值范围/单位大的特征可能主导距离（如 10 分钟差异平方贡献 100，而 1 条评论差异贡献 1），即使它不更重要。StandardScaler 使特征尺度可比：
+$z=(x-\mu_{train})/\sigma_{train}$.
+训练集均值约 0、标准差约 1。只在训练集 fit，再 transform validation/test；不能全数据先 fit，避免 Data Leakage
+
+\subhead{Voting Rules}
+\textbf{Unweighted / Uniform}: 每个邻居一票，类别票数最多者获胜；$K=3$，Y,Y,Z $\to$ 预测 Y。
+\formula{Weighted\ vote:\quad w_i=\frac{1}{d_i}}
+\textbf{Distance-weighted}: 距离越近权重越大；各类别权重求和，最大者胜。即使某类邻居数量少，也可能因更近而胜出。若距离为 0，按实现规则处理（避免除零）
+
+\subhead{Choosing K / Bias--Variance}
+\begin{tabularx}{\columnwidth}{p{16mm}XX}
+\toprule & Small $K$ & Large $K$\\\midrule
+Boundary & 复杂/局部 & 平滑\\
+Risk & Overfit & Underfit\\
+Bias/Variance & Low bias, high variance & High bias, low variance\\
+Sensitivity & 对 noise/outlier 敏感 & 局部模式易被忽略\\
+\bottomrule
+\end{tabularx}
+用 Validation / Cross-validation 比较候选 K，选验证指标最佳者；不能反复用 final Test 选 K。Binary classification 常用 odd K 减少平票，但不保证绝无平票（多分类仍可能）
+
+\subhead{Multiclass / Probability Estimate}
+多分类按各类邻居票数（或权重和）决定；等权时邻居比例可作简单概率估计：
+\formula{\hat P(Y=c\mid x)=\frac{\#\{K\ neighbours\ in\ class\ c\}}{K}}
+如 K=5，A,A,A,B,C $\to \hat P(A)=3/5=60\%$。这是邻居比例估计，不一定是校准概率
+
+\subhead{Pros / Cons}
+优点：Simple；non-parametric；无需显式拟合系数；可用于分类/回归。
+
+缺点：Lazy/deferred computation，预测需与训练样本算距离；数据量大时计算/存储成本高；对尺度敏感；Curse of dimensionality：高维空间数据稀疏、距离区分度下降，近邻信息变弱
+
+\subhead{Kwai Retention Notebook}
+2,000 users; 7 activity features from previous 28 days predict next 7 days retention; exclude user ID. Train/test=1600/400; positive=retained.
+\begin{lstlisting}
+from sklearn.neighbors import KNeighborsClassifier
+X_train=train_df[feature_cols] # activity inputs
+y_train=train_df['retention'] # target label
+knn_pipeline=Pipeline([
+ ('scale',StandardScaler()), # comparable scales
+ ('model',KNeighborsClassifier(weights='uniform',p=2))]) # equal votes; Euclidean
+k_values=[1,3,5,7,11,15,21,31,51,71,101]
+knn_search=GridSearchCV(knn_pipeline,{'model__n_neighbors':k_values},scoring='f1',cv=cv) # tune K by stratified CV
+knn_search.fit(X_train,y_train) # train folds only
+selected_knn=knn_search.best_estimator_ # refit winner
+selected_knn.predict_proba(X_test) # class probabilities
+\end{lstlisting}
+Notebook: best K=101, mean CV F1=.8061. \texttt{weights='distance'} gives closer neighbors more influence; p=1 Manhattan.
+
+\subhead{Baseline / Evaluation}
+训练集 retained=1,069、inactive=531；Majority baseline 全预测 retained：Accuracy $=1069/1600=66.8\%$，但不能识别 inactive。比较模型时看 retained-class Precision/Recall/F1，并检查 Accuracy + Confusion Matrix；F1 不使用 TN，不能单独说明 inactive 识别能力。最终 Test 只用于选定模型后的独立评价。
+
+
+\modhead{Green}{W7\_Logistic Regression（逻辑回归）}
+\subhead{Purpose / Linear vs Logistic}
+Linear Regression：预测连续 $Y$；Logistic Regression：预测离散类别（Binary / Multiple classes）的归属概率。Features 可为 categorical、continuous 或混合。流程：先算 $p=P(Y=1|X)$，再用 cutoff 将概率转为 class。
+\subhead{Probability / Odds / Log-odds}
+$p=P(Y=1|X)$，范围 $[0,1]$。Odds=发生/不发生的概率之比；Odds $>0$：
+\formula{Odds=\frac{p}{1-p}\qquad Logit(p)=\log\frac{p}{1-p}}
+$p=0.5\Rightarrow Odds=1,\ Logit=0$；$p>0.5$ 时 Logit $>0$；$p<0.5$ 时 Logit $<0$。Log-odds 范围 $(-\infty,+\infty)$，可建立线性关系。
+\subhead{Logistic Model / Sigmoid}
+不直接令 $p=\beta_0+\sum\beta_jX_j$，因线性结果不保证在 $[0,1]$。改为：
+\formula{\log\frac{p}{1-p}=z=\beta_0+\beta_1X_1+\cdots+\beta_kX_k}
+反变换（Sigmoid / Logistic function）：
+\formula{p=\frac{1}{1+e^{-z}}=\frac{e^z}{1+e^z}}
+将任意实数 $z$ 映射为 $0$--$1$ 概率；$z=0\Rightarrow p=0.5$。注意：线性的是 Log-odds，不是 Probability。
+\subhead{Coefficient Interpretation}
+Holding other variables fixed：$X_j$ 每增加 1 unit，positive class 的 log-odds 改变 $\beta_j$。$\beta_j>0$：log-odds 上升；$\beta_j<0$：下降；不是概率固定增加/减少 $\beta_j$ 个百分点。
+\subhead{MLE / Log Loss}
+$y_i\in\{0,1\}$，模型预测 $p_i$；真实标签的概率：$y_i=1\to p_i$；$y_i=0\to1-p_i$。独立样本的 Likelihood：
+\formula{L(\beta)=\prod_{i=1}^{n}p_i^{y_i}(1-p_i)^{1-y_i}}
+MLE：选择使观察到的训练标签最可能出现的系数，即 Maximize $L(\beta)$。
+\formula{J(\beta)=-\frac1n\sum_{i=1}^{n}[y_i\log p_i+(1-y_i)\log(1-p_i)]}
+Log Loss = Negative average log-likelihood；最大化 Likelihood 等价于最小化 Log Loss。Lower loss = better probability predictions；对 confident but wrong prediction 惩罚大。
+\subhead{Threshold / FP-FN Trade-off}
+\formula{\hat Y=1\ (p\geq t);\qquad \hat Y=0\ (p<t)}
+阈值只改变 class decision，不改变预测概率。高 $t$：更少 FP（误 flag 实际会 booking），但更多 FN（漏掉 no-booking 客户）；低 $t$：更少 FN，但更多 FP。错误成本相近可考虑 $t=0.5$；按业务代价/跟进容量选择阈值。
+\subhead{ECU Example: Coefficient + Prediction}
+Target $Y=1$：未来 60 days no booking。$R$=距上次 booking 天数；$F$=过去 10 weeks booking 次数；$V$=过去 10 weeks shipment volume (m$^3$)。
+\formula{z=-1+0.08R-0.40F-0.10V}
+Holding others fixed：$R+1$ day $\Rightarrow$ log-odds $+0.08$；$F+1$ booking $\Rightarrow-0.40$；$V+1$ m$^3\Rightarrow-0.10$。
+Customer X：$R=45,F=2,V=8$：
+\formula{z=-1+0.08(45)-0.40(2)-0.10(8)=1}
+\formula{p=\frac1{1+e^{-1}}\approx0.731=73.1\%}
+cutoff $=70\%$：$73.1\%\geq70\%$，flag X for sales follow-up（Class 1）。
+\subhead{Model Selection / Test}
+Fit KNN \& Logistic Regression on training data；用同一 validation data 比较 model settings 与 cutoffs，检查 missed no-booking customers (FN)、false flags (FP) 和 sales follow-up capacity。按 validation performance + error costs 选择模型/阈值；最终在 untouched Test set 上评价一次。
+\subhead{Multinomial Logistic Regression}
+扩展至 $>2$ classes。设 C 为 reference class，分别建 A vs C、B vs C 的 log-odds 线性模型：
+\formula{\log\frac{P(A|X)}{P(C|X)}=\alpha_0+\sum_j\alpha_jX_j}
+\formula{\log\frac{P(B|X)}{P(C|X)}=\beta_0+\sum_j\beta_jX_j}
+模型预测各类概率，且 $P(C|X)=1-P(A|X)-P(B|X)$。
+
+
+\subhead{Notebook: Telco churn / Logistic code}
+\begin{lstlisting}
+from sklearn.linear_model import LogisticRegression
+from sklearn.compose import ColumnTransformer
+from sklearn.feature_selection import RFE
+encoded=pd.get_dummies(telecom[categorical_cols],drop_first=True,dtype=int) # k-1 indicators
+prep=ColumnTransformer([('numeric',StandardScaler(),continuous_cols),('binary','passthrough',indicator_cols)]) # scale continuous; keep indicators
+ordinary=Pipeline([('prepare',prep),('model',LogisticRegression(max_iter=5000))]) # baseline logistic
+weighted=LogisticRegression(class_weight='balanced',max_iter=5000) # emphasize minority; use same prep
+lasso=LogisticRegression(penalty='l1',solver='saga',max_iter=5000) # sparse coefficients
+pipe=Pipeline([('prepare',prep),('model',lasso)]) # avoid leakage
+search=GridSearchCV(pipe,{'model__C':[.01,.1,1,10,100]},scoring='f1',cv=5) # smaller C: stronger penalty
+search.fit(X_train,y_train) # tune on training
+p=search.predict_proba(X_valid)[:,1] # P(churn)
+yhat=(p>=.3).astype(int) # custom cutoff
+rfe=RFE(LogisticRegression(max_iter=5000),n_features_to_select=15) # recursively eliminate (*@剔除@*) weak features
+rfe_pipe=Pipeline([('prepare',prep),('rfe',rfe)]) # select inside training
+rfe_pipe.fit(X_train,y_train) # retain 15 columns
+\end{lstlisting}
+$\exp(\beta_j)$=odds multiplier per unit, others fixed; C is inverse regularization strength. Code excerpts are adapted for reading; shared setup/imports in W4; variables from each notebook.
+
+% ==================== W8 ====================
+\modhead{Purple}{W8\_DECISION TREES}
+\subhead{Tree structure / splitting}
+nonparametric supervised learning method
+
+Root=起点；Decision/Internal node=按特征阈值分裂；Branch=路径；Leaf=最终预测
+
+递归选择特征+cutoff，把数据划分为更同质的区域；Classification 输出类别，Regression 输出连续数值
+
+\subhead{Classification Tree（分类树）}
+\textbf{Recursive Partitioning}: select feature+threshold, split into two groups, repeat in children until stopping criterion. Leaf predicts majority class or probability=class proportion; new row follows root-to-leaf conditions. Error rate=1-Accuracy.
+
+\textbf{Impurity}: 节点类别混杂程度；Lower Gini = More Pure Node，纯节点=0
+\formula{Gini=1-\sum_{k=1}^{K}p_k^2}
+\formula{Entropy=-\sum_{k=1}^{K}p_k\log_2p_k}
+衡量不确定性；pure node=0
+
+二分类均衡时 Gini=0.5、Entropy=1（各自最大）；单一类别时均为0
+\formula{I_{weighted}=\frac{n_L}{n}I_L+\frac{n_R}{n}I_R}
+Best split：选最低 weighted impurity（等价于最大 impurity reduction=Parent-Children）。权重按子节点样本数，不能简单平均。
+
+\textbf{例：}Left [2,32]，Right [48,18]，总数100：
+$G_L=1-(2/34)^2-(32/34)^2=0.111$；
+$G_R=1-(48/66)^2-(18/66)^2=0.397$；
+$G_w=.34(.111)+.66(.397)\approx.300$。比较候选 split，selects the split with the lowest weighted impurity, which produces the greatest reduction in impurity.
+
+\textbf{When to Stop Growing a Decision Tree?}：Stop when we can no longer find a split that improves the impurity measures.
+
+\subhead{Classification vs Regression Tree}
+\tighttable
+\begin{tabularx}{\columnwidth}{p{17mm}XX}
+\toprule & Classification & Regression\\\midrule
+Target & 类别 & 连续数值\\
+Split & Gini / Entropy & Weighted MSE\\
+Leaf & Majority class / class proportion & Mean target（squared loss）\\
+Metric & Accuracy, P/R/F1 & MAE, RMSE\\
+\bottomrule
+\end{tabularx}
+\formula{MSE=\frac1n\sum_i(y_i-\hat y_i)^2}
+回归树每个 leaf 预测该叶训练样本的均值（平方误差下）；选 weighted MSE 最低的 split
+
+\subhead{Overfit / pruning}
+浅树/限制过强 $\to$ Underfit；树太深、叶样本太少 $\to$ Overfit（Train error低，Valid error可能高）. Training error通常随复杂度下降；用Validation选复杂度。
+
+\textbf{Pre-pruning}: Pre-pruning stops the growth of a decision tree during training when predefined limits are reached.  Reduces complexity and overfitting.
+参数：\texttt{max\_depth}（Number of splits along a root-to-leaf path）、\texttt{min\_samples\_split}（允许分裂的节点最少样本）、\texttt{min\_samples\_leaf}（叶节点最少样本）、\texttt{max\_leaf\_nodes}、\texttt{min\_impurity\_decrease}(How much a split must improve the fit)
+
+\textbf{Post-pruning}: Grow a large tree, then replace selected branches with leaves.
+
+Cost-complexity：
+\formula{R_\alpha(T)=R(T)+\alpha L(T)}
+$R(T)$=树误差/风险；$L(T)$=叶数；$\alpha\uparrow\Rightarrow$惩罚更强、树更简单、叶数通常减少；过大可 Underfit。sklearn 参数 \texttt{ccp\_alpha}。
+
+Trees 通常无需 scaling（按阈值切分，不按距离）；优点：易解释、非线性/交互；缺点：易过拟合、不稳定、greedy local split 不保证全局最优。
+
+\subhead{Notebook: UniversalBank pruning}
+\begin{lstlisting}
+from sklearn.tree import DecisionTreeClassifier,plot_tree
+full_tree=DecisionTreeClassifier(random_state=42) # unpruned baseline
+full_tree.fit(X_train,y_train) # learn splits
+plot_tree(full_tree,max_depth=2) # display to depth 2, NOT pruning
+pre_grid={'max_depth':[3,5,7,10],'min_samples_leaf':[1,5,10,20]} # growth limits
+pre=GridSearchCV(DecisionTreeClassifier(ccp_alpha=0),pre_grid,cv=5,scoring='f1') # pre-prune
+post_grid={'ccp_alpha':[0,.0002,.0005,.001,.002,.005,.01]} # pruning penalty
+post=GridSearchCV(DecisionTreeClassifier(),post_grid,cv=5,scoring='f1') # post-prune
+pre.fit(X_train,y_train); post.fit(X_train,y_train) # compare CV, then validation
+pre.best_estimator_.get_depth() # actual depth
+pre.best_estimator_.get_n_leaves() # leaf count
+\end{lstlisting}
+\subhead{Ensemble learning / Class imbalance}
+\subhead{Bagging / Random Forest}
+Bagging：多个模型独立训练，再组合预测
+Boosting：多个模型顺序训练，后面的模型修正之前的预测
+
+\textbf{Bagging}: Bootstrap sampling（有放回抽样）生成多份训练样本；各模型独立/可并行训练；最后 Aggregation。分类：多数投票或平均类别概率后定类；回归：预测值平均。
+
+\textbf{Random Forest = Bagging + Random feature subset at every split}：每棵树用bootstrap样本；每次分裂只从随机特征子集中选最佳split；多树投票/平均。树间相关性下降，组合预测主要reduct单树 Variance、提高稳定性；不保证完全消除overfit。缺点：解释性较差、计算/存储成本较高。
+$\hat y_{RF}=\frac1B\sum_{b=1}^{B}\hat y_b$.
+分类常先平均各树 $P(Y=c)$ 再选最大概率类别；回归平均预测值。
+\begin{lstlisting}
+from sklearn.ensemble import RandomForestClassifier,GradientBoostingClassifier
+rf=RandomForestClassifier(n_estimators=100, max_features='sqrt',max_depth=6,random_state=42) # 100 trees; sqrt features/split; depth limit
+\end{lstlisting}
+
+\subhead{Gradient Boosting}
+Fit models sequentially, each adding a correction to the ensemble's current predictions.
+
+\formula{r_i=y_i-F_{m-1}(x_i)}
+\formula{F_m(x)=F_{m-1}(x)+\eta h_m(x)}
+$\eta$=learning rate；$h_m$=新树对残差/负梯度的预测；每轮更新后重新计算residual。小$\eta$每次修正较小，通常需更多树；树数/深度过大可过拟合。
+
+Start with mean $\to$ residuals $\to$ fit small tree on X and residuals $\to$ add scaled correction $\to$ repeat; earlier trees fixed. Classification uses loss-gradient corrections to scores, then probability.
+
+\textbf{老师例题（Activity$\to$Spending）}: $y=(20,24,28,60,68)$，初始均值$F_0=40$；Residual=$y-40=(-20,-16,-12,20,28)$。按Activity$\leq50$分两叶，叶均残差$-16,+24$。$\eta=.5$，Round1预测低组$40-.5(16)=32$，高组$40+.5(24)=52$。新残差$(-12,-8,-4,8,16)$；Round2叶均残差$-8,+12$，更新为$28,58$。
+\begin{lstlisting}
+gb=GradientBoostingClassifier(n_estimators=100,learning_rate=.05,max_depth=2,random_state=42) # 100 stages; small corrections; shallow trees
+\end{lstlisting}
+\textbf{RF vs GB}: RF=independent/parallel + bootstrap + random features + averaging/voting，主要降Variance；
+
+GB=sequential + residual correction + learning rate，逐步降低loss。两者均需Validation调参。
+
+\subhead{Notebook: Kwai RF vs GB}
+\begin{lstlisting}
+rf_grid={'max_depth':[3,6,10],'min_samples_leaf':[1,15],'n_estimators':[50,100]} # RF settings
+gb_grid={'learning_rate':[.05,.1],'n_estimators':[50,100,200],'max_depth':[1,2]} # GB settings
+rf_search=GridSearchCV(rf,rf_grid,cv=cv,scoring='f1') # same folds/metric as single tree
+gb_search=GridSearchCV(gb,gb_grid,cv=cv,scoring='f1') # compare corrections
+rf_search.fit(X_train,y_train); gb_search.fit(X_train,y_train) # tune on train
+rf_search.best_estimator_.feature_importances_ # relative split importance (not causation)
+\end{lstlisting}
+\subhead{Class imbalance / business}
+UniversalBank：No accept=4,520(90.4\%)；Accept=480(9.6\%)。全预测0：Accuracy=90.4\%，Positive Recall=0；故看P/R/F1及FP/FN业务成本。
+\tighttable
+\begin{tabularx}{\columnwidth}{p{19mm}X}
+\toprule Method & 核心 / 风险\\\midrule
+Class weight & 90/10：per-row .556 vs 5（类总权重各50）；不增删行\\
+Undersampling & 9k/1k$\to$1k/1k；无放回删多数类，可能丢信息\\
+Oversampling & 9k/1k$\to$9k/9k；有放回复制少数类，无新信息\\
+SMOTE / SMOTENC & 邻近少数类插值；SMOTE数值，SMOTENC混合数值+类别\\
+Threshold & 降低阈值通常Recall$\uparrow$，但FP$\uparrow$、Precision可能$\downarrow$\\
+\bottomrule
+\end{tabularx}
+SMOTE：$New=A+\lambda(B-A),0\leq\lambda\leq1$。$A=(20,2),B=(40,4),\lambda=.25\Rightarrow New=(25,2.5)$。
+
+\textbf{Threshold}: actual=(1,1,0,0)，score=(.80,.40,.35,.10)。$t=.5$: TP=1,FP=0,FN=1，P=100\%,R=50\%；$t=.3$: TP=2,FP=1,FN=0，P=67\%,R=100\%。
+\warn{防Leakage：先split；CV中只在每个training fold resample；validation/test保留原始比例；validation选权重/采样比/threshold；定稿后评估final test。SMOTE放入imblearn Pipeline。}
+
+\subhead{Notebook: sampling code}
+\begin{lstlisting}
+from imblearn.over_sampling import RandomOverSampler,SMOTENC
+from imblearn.pipeline import Pipeline as ImbPipeline
+ros=RandomOverSampler(sampling_strategy=1.) # minority/majority ratio=1
+X_over,y_over=ros.fit_resample(X_train,y_train) # repeat minority, train only
+prep=ColumnTransformer([('continuous',StandardScaler(),continuous_inputs),('categorical','passthrough',categorical_inputs)]).set_output(transform='pandas') # scale numeric for neighbor search
+sm=SMOTENC(categorical_features=categorical_inputs,sampling_strategy=1.) # synthetic mixed rows
+smote_tree=ImbPipeline([('prepare',prep),('sample',sm),('tree',DecisionTreeClassifier())]) # resample during fit only
+smote_tree.fit(X_train,y_train) # fit prep/sampler/tree
+smote_tree.predict(X_valid) # no resampling on valid
+\end{lstlisting}
+\texttt{GridSearchCV(smote\_tree,...)} resamples each training fold; compare F1 on original class mix.
+
+% ==================== W9 ====================
+\modhead{Green}{W9\_UNSUPERVISED}
+Unsupervised：仅$X$无target/label，探索数据结构；Clustering按相似性分组，需结合业务判断。距离型方法通常先scale；Euclidean=$\sqrt{\sum(x_j-z_j)^2}$，Manhattan=$\sum|x_j-z_j|$。
+
+\subhead{K-means（重点）}
+数值数据；预设$k$；每点归一簇；centroid=簇均值；目标最小SSE：
+\formula{SSE=\sum_i\|x_i-\mu_{c(i)}\|^2}
+流程：初始化$k$中心$\to$分配最近中心$\to$更新均值$\to$重复至稳定。对scale/初始中心/outlier敏感。选$k$：Elbow=SSE vs $k$拐点；Silhouette兼顾cohesion+separation：
+\formula{s_i=\frac{b_i-a_i}{\max(a_i,b_i)}}
+$a_i$=同簇平均距离，$b_i$=最近其他簇平均距离；接近+1好，约0边界，负值可能分错。
+
+\subhead{Other methods}
+Hierarchical agglomerative：每点单独一簇，反复合并最近簇；dendrogram cut定簇数；linkage: single=min、complete=max、average=均值、centroid=中心距。
+MeanShift：移向密度峰，bandwidth控簇数；DBSCAN：$\epsilon$+minPts识别core/border/noise，可找不规则簇。
+
+\subhead{PCA（重点概念）}
+降维保留rows、减少features。Feature selection保留原变量；PCA将数值features变成正交线性组合PC，PC1最大化variance，PC2与PC1正交。
+\formula{EVR_k=\frac{Var(PC_k)}{\sum_j Var(PC_j)}}
+保留前几个PC压缩信息，但丢失部分variation/可解释性；90\% explained variance $\neq$ 90\% prediction accuracy。流程：train fit scaling+PCA$\to$选累计EVR$\to$transform valid/test；预测任务不可全数据fit。
+\subhead{Code: clustering / PCA (PCA illustrative)}
+\begin{lstlisting}
+from sklearn.cluster import KMeans
+from sklearn.metrics import silhouette_score
+from scipy.cluster.hierarchy import linkage,cut_tree
+from sklearn.decomposition import PCA
+km=KMeans(n_clusters=3,n_init=1,random_state=42).fit(X_norm) # fit 3 centers
+km.labels_ # assigned cluster per row
+km.inertia_ # within-cluster SSE
+silhouette_score(X_norm,km.labels_) # cohesion + separation
+Z=linkage(X_norm,method='complete',metric='euclidean') # merge by farthest pair
+labels=cut_tree(Z,n_clusters=3).ravel() # cut to 3 groups
+pca=PCA(n_components=.90) # retain >=90% variance
+pc=pca.fit_transform(Xt) # learn axes on train
+pca.transform(Xv) # project using same axes
+\end{lstlisting}
+% ==================== W10 ====================
+\modhead{Purple}{W10\_NEURAL NETWORK}
+\subhead{Structure / neuron}
+Input=features；Hidden layers/units为hyperparameters；Output大小由任务定。Edges有weights；训练学习weights+biases。Neuron：
+\formula{z=b+\sum_iw_ix_i\qquad \hat y=f(z)}
+Weighted sum+bias经activation输出；非线性activation可表达nonlinear patterns。ReLU$=\max(0,z)$；Sigmoid输出0–1；Softmax输出多类概率（和=1）。
+
+\subhead{Training}
+Loss衡量预测误差：Regression常用MSE，Classification常用cross-entropy。Forward pass算预测/loss；Backprop用chain rule求gradients；Gradient descent更新：
+\formula{w_{new}=w_{old}-\eta\frac{\partial L}{\partial w}}
+$\eta$=learning rate；Epoch=完整遍历训练集；Batch size=每次更新样本数。Train学weights；Validation调layers/units、learning rate、batch/epochs及early stopping；Test最终评价。Train loss降而Valid loss升=overfit。
+
+\subhead{Architecture}
+Shallow通常1 hidden layer；Deep多个hidden layers；Width=units，Depth=hidden layers。CNN：images/videos（local convolution patterns）；RNN：text/speech/time series（sequence，hidden state传递前序信息）。
+\begin{lstlisting}
+# MNIST CNN: key notebook lines
+X_train=X_train_raw.astype('float32')/255. # scale pixels to [0,1]
+mnist_model.add(Conv2D(32,(3,3),activation='relu')) # local filters
+mnist_model.add(MaxPooling2D((2,2))) # reduce spatial size
+mnist_model.add(Flatten()) # convert maps to vector
+mnist_model.add(Dense(100,activation='relu')) # hidden units
+mnist_model.add(Dense(10,activation='softmax')) # 10 class probabilities
+mnist_model.compile(optimizer=SGD(learning_rate=.01),loss='categorical_crossentropy',metrics=['accuracy']) # configure training
+history=mnist_model.fit(X_train,y_train_encoded,validation_data=(X_val,y_val_encoded),epochs=10,batch_size=32) # train; track validation
+history.history # loss/accuracy per epoch
+\end{lstlisting}
+\end{multicols*}
+\end{document}
